@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee & Pages - Professional Writing Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --bg-paper: #F7F4EF;
+            --bg-paper-dark: #EDE8E1;
+            --text-ink: #2C2825;
+            --text-secondary: #6B645C;
+            --accent-gold: #C5A065;
+            --accent-gold-dark: #A88650;
+            --surface-card: #FFFFFF;
+            --border-subtle: #E6E0D6;
+            --shadow-soft: 0 4px 20px rgba(44, 40, 37, 0.06);
+            --shadow-hover: 0 12px 32px rgba(44, 40, 37, 0.1);
+            --font-heading: 'Playfair Display', serif;
+            --font-body: 'Lato', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-paper);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-ink);
+            line-height: 1.6;
+        }
+
+        /* SVG Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .icon-lg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .icon-xl {
+            width: 48px;
+            height: 48px;
+        }
+
+        #pdfViewerModal .modal-content {
+            width: 95%;
+            height: 95%;
+            max-width: none;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            background: var(--bg-paper);
+            overflow: hidden;
+        }
+
+        .pdf-library-layout {
+            display: flex;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .pdf-sidebar {
+            width: 300px;
+            background: var(--surface-card);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .pdf-sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-paper);
+        }
+
+        .pdf-sidebar-header h2 {
+            font-family: var(--font-heading);
+            color: var(--text-ink);
+            font-size: 1.2rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pdf-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .pdf-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: var(--bg-paper);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pdf-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-soft);
+            border-color: var(--accent-gold);
+        }
+
+        .pdf-item.active {
+            background: var(--accent-gold);
+            color: white;
+            border-color: var(--accent-gold);
+        }
+
+        .pdf-item.active .icon {
+            fill: white;
+        }
+
+        .pdf-main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #2c2825;
+            /* Darker background for contrast with pages */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pdf-toolbar {
+            height: 60px;
+            background: var(--surface-card);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 20;
+        }
+
+        .tool-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tool-btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .tool-btn-icon:hover {
+            background: var(--bg-paper);
+            color: var(--accent-gold);
+        }
+
+        .tool-btn-icon.active {
+            background: var(--accent-gold);
+            color: white;
+        }
+
+        .rough-work-sidebar {
+            width: 300px;
+            background: var(--bg-paper);
+            border-left: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            position: absolute;
+            right: 0;
+            top: 60px;
+            bottom: 0;
+            z-index: 30;
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .rough-work-sidebar.active {
+            transform: translateX(0);
+        }
+
+        .rough-work-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-heading);
+            font-weight: bold;
+        }
+
+        .rough-work-area {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            resize: none;
+            background: transparent;
+            font-family: 'Indie Flower', cursive, var(--font-body);
+            /* Handwriting font if available */
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text-ink);
+            outline: none;
+            background-image: linear-gradient(transparent 95%, var(--border-subtle) 95%);
+            background-size: 100% 2rem;
+        }
+
+        #book3DContainer {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1500px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ambient-particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(197, 160, 101, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.4;
+            }
+
+            90% {
+                opacity: 0.1;
+            }
+
+            100% {
+                transform: translateY(-100px) scale(1.5);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .header-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            color: var(--accent-gold);
+        }
+
+        .header h1 {
+            font-family: var(--font-heading);
+            font-size: 3.5em;
+            color: var(--text-ink);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            font-size: 1.15em;
+            color: var(--text-secondary);
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 48px;
+            gap: 24px;
+            flex-wrap: wrap;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .controls-left {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font-body);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 0.02em;
+        }
+
+        .btn-primary {
+            background: var(--text-ink);
+            color: white;
+            border-color: var(--text-ink);
+        }
+
+        .btn-primary:hover {
+            background: #403b38;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(44, 40, 37, 0.15);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-ink);
+            border-color: var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            border-color: var(--accent-gold);
+            color: var(--accent-gold-dark);
+        }
+
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 40px;
+        }
+
+        .book-card {
+            background: var(--surface-card);
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .book-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--accent-gold);
+        }
+
+        .book-cover {
+            height: 380px;
+            background: #F0EBE5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-cover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.08) 0%, transparent 5%, transparent 95%, rgba(0, 0, 0, 0.04) 100%);
+            pointer-events: none;
+        }
+
+        .book-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .book-placeholder-icon {
+            color: #D6CEC5;
+            width: 64px;
+            height: 64px;
+        }
+
+        .book-info {
+            padding: 24px;
+            background: white;
+        }
+
+        .book-title {
+            font-family: var(--font-heading);
+            font-size: 1.4em;
+            color: var(--text-ink);
+            margin-bottom: 6px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .book-author {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 16px;
+            font-style: italic;
+        }
+
+        .book-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85em;
+            color: #999;
+            border-top: 1px solid #F5F5F5;
+            padding-top: 16px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 2px;
+            font-size: 0.75em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-draft {
+            background: #F5F5F5;
+            color: #888;
+        }
+
+        .badge-published {
+            background: #F0F7F0;
+            color: #4A7A4A;
+        }
+
+        .book-actions {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10;
+        }
+
+        .book-card:hover .book-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            background: white;
+            color: #D65A5A;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+            background: #FFF5F5;
+            border-color: #D65A5A;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(44, 40, 37, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 48px;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.15);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content h2 {
+            font-family: var(--font-heading);
+            color: var(--text-ink);
+            font-size: 2em;
+            margin-bottom: 32px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-ink);
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            font-size: 1em;
+            font-family: var(--font-body);
+            background: #FAFAFA;
+            transition: all 0.2s;
+            color: var(--text-ink);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(197, 160, 101, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .form-actions .btn {
+            flex: 1;
+            justify-content: center;
+        }
+
+        .editor-view {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-paper);
+            z-index: 900;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .editor-view.active {
+            display: block;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .editor-title {
+            font-family: var(--font-heading);
+            font-size: 2.5em;
+            color: var(--text-ink);
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .editor-author {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            font-style: italic;
+        }
+
+        .editor-stats {
+            display: flex;
+            gap: 32px;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .editor-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            justify-content: center;
+        }
+
+        .tool-btn {
+            padding: 10px 20px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            background: white;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-body);
+            font-weight: 500;
+            font-size: 0.9em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-btn:hover {
+            background: var(--text-ink);
+            color: white;
+            border-color: var(--text-ink);
+        }
+
+        .writing-area {
+            width: 100%;
+            min-height: 800px;
+            padding: 60px;
+            border: none;
+            border-radius: 2px;
+            font-size: 1.25em;
+            line-height: 1.8;
+            font-family: 'Georgia', 'Baskerville', serif;
+            background: white;
+            box-shadow: var(--shadow-soft);
+            resize: vertical;
+            color: var(--text-ink);
+        }
+
+        .writing-area:focus {
+            outline: none;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .writing-area::placeholder {
+            color: #D6CEC5;
+            font-style: italic;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 120px 20px;
+        }
+
+        .empty-state-icon {
+            color: #D6CEC5;
+            margin-bottom: 24px;
+        }
+
+        .empty-state h2 {
+            font-family: var(--font-heading);
+            font-size: 2.2em;
+            color: var(--text-ink);
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .empty-state p {
+            font-size: 1.1em;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .setup-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-paper);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .setup-screen.active {
+            display: flex;
+        }
+
+        .setup-box {
+            background: white;
+            padding: 80px 60px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: var(--shadow-soft);
+            max-width: 600px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .setup-box h1 {
+            font-family: var(--font-heading);
+            font-size: 3em;
+            color: var(--text-ink);
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .setup-box p {
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            margin-bottom: 48px;
+            font-style: italic;
+        }
+
+        .setup-box .note {
+            margin-top: 32px;
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        /* Dark Mode Overrides */
+        body.dark-mode {
+            --bg-paper: #1A1817;
+            --bg-paper-dark: #121010;
+            --text-ink: #E6E0D6;
+            --text-secondary: #9C948C;
+            --surface-card: #24201E;
+            --border-subtle: #36302D;
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        body.dark-mode .book-cover {
+            background: #2C2825;
+        }
+
+        body.dark-mode .book-info,
+        body.dark-mode .writing-area,
+        body.dark-mode .modal-content,
+        body.dark-mode .setup-box {
+            background: var(--surface-card);
+        }
+
+        body.dark-mode .form-group input,
+        body.dark-mode .form-group textarea {
+            background: #1A1817;
+            color: var(--text-ink);
+            border-color: var(--border-subtle);
+        }
+
+        body.dark-mode .btn-secondary {
+            color: var(--text-ink);
+            border-color: var(--border-subtle);
+        }
+
+        body.dark-mode .btn-secondary:hover {
+            background: var(--border-subtle);
+        }
+
+        body.dark-mode .tool-btn {
+            background: var(--surface-card);
+            color: var(--text-secondary);
+            border-color: var(--border-subtle);
+        }
+
+        body.dark-mode .tool-btn:hover {
+            background: var(--text-ink);
+            color: var(--bg-paper);
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            background: var(--text-ink);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 4px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            font-weight: 500;
+            font-size: 0.95em;
+            z-index: 10000;
+            animation: slideIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .controls-left {
+                justify-content: center;
+            }
+
+            .book-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .editor-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .editor-stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-particles" id="particles"></div>
+
+    <div class="setup-screen active" id="setupScreen">
+        <div class="setup-box">
+            <div class="header-logo">
+                <svg class="icon-xl" viewBox="0 0 24 24">
+                    <path
+                        d="M17,3H7C5.9,3 5,3.9 5,5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V5C19,3.9 18.1,3 17,3M7,5H17V19H7V5Z" />
+                </svg>
+            </div>
+            <h1>Coffee & Pages</h1>
+            <p>Your professional writing studio awaits</p>
+            <button class="btn btn-primary" onclick="setupWritingFolder()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M20,18H4V8H20M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6Z" />
+                </svg>
+                <span>Select Writing Folder</span>
+            </button>
+            <p class="note">All your books will be securely stored on your computer</p>
+        </div>
+    </div>
+
+    <div class="container" id="mainApp" style="display: none;">
+        <div class="header">
+            <div class="header-logo">
+                <div class="header-logo">
+                    <svg class="icon-xl" viewBox="0 0 24 24">
+                        <path
+                            d="M17,3H7C5.9,3 5,3.9 5,5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V5C19,3.9 18.1,3 17,3M7,5H17V19H7V5Z" />
+                    </svg>
+                </div>
+            </div>
+            <h1>Coffee & Pages</h1>
+            <p class="subtitle">Professional Writing Studio</p>
+        </div>
+
+        <div class="controls">
+            <div class="controls-left">
+                <button class="btn btn-secondary" onclick="changeWritingFolder()">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path
+                            d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z" />
+                    </svg>
+                    <span>Writing Folder</span>
+                </button>
+                <button class="btn btn-secondary" onclick="toggleDarkMode()">
+                    <span id="themeIcon"><svg class="icon" viewBox="0 0 24 24">
+                            <path
+                                d="M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C6.93,10.39 11.61,15.06 17,14.06C17.73,13.93 18.36,14.6 18.97,15.95Z" />
+                        </svg></span>
+                    <span>Theme</span>
+                </button>
+
+                <button class="btn btn-secondary" onclick="openPDFViewer()">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path
+                            d="M19,2L14,6.5V17.5L19,13V2M6.5,5C4.55,5 2.45,5.4 1,6.5V21.16C1,21.41 1.25,21.66 1.5,21.66C1.6,21.66 1.65,21.59 1.75,21.59C3.1,20.94 5.05,20.5 6.5,20.5C8.45,20.5 10.55,20.9 12,22C13.35,21.15 15.8,20.5 17.5,20.5C19.15,20.5 20.85,20.81 22.25,21.56C22.35,21.61 22.4,21.59 22.5,21.59C22.75,21.59 23,21.34 23,21.09V6.5C22.4,6.05 21.75,5.75 21,5.5V19C19.9,18.65 18.7,18.5 17.5,18.5C15.8,18.5 13.35,19.15 12,20V6.5C10.55,5.4 8.45,5 6.5,5Z" />
+                    </svg>
+                    <span>PDF Library</span>
+                </button>
+            </div>
+            <button class="btn btn-primary" onclick="openCreateModal()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
+                </svg>
+                <span>New Book</span>
+            </button>
+        </div>
+
+        <div id="bookGrid" class="book-grid"></div>
+
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-state-icon">
+                <svg class="icon-xl" style="width: 64px; height: 64px;" viewBox="0 0 24 24">
+                    <path
+                        d="M19,2L14,6.5V17.5L19,13V2M6.5,5C4.55,5 2.45,5.4 1,6.5V21.16C1,21.41 1.25,21.66 1.5,21.66C1.6,21.66 1.65,21.59 1.75,21.59C3.1,20.94 5.05,20.5 6.5,20.5C8.45,20.5 10.55,20.9 12,22C13.35,21.15 15.8,20.5 17.5,20.5C19.15,20.5 20.85,20.81 22.25,21.56C22.35,21.61 22.4,21.59 22.5,21.59C22.75,21.59 23,21.34 23,21.09V6.5C22.4,6.05 21.75,5.75 21,5.5V19C19.9,18.65 18.7,18.5 17.5,18.5C15.8,18.5 13.35,19.15 12,20V6.5C10.55,5.4 8.45,5 6.5,5Z" />
+                </svg>
+            </div>
+            <h2>Your Library is Empty</h2>
+            <p>Start your writing journey by creating your first book</p>
+            <button class="btn btn-primary" onclick="openCreateModal()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
+                </svg>
+                <span>Create Your First Book</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="modal" id="createModal">
+        <div class="modal-content">
+            <h2>
+                <svg class="icon-lg" viewBox="0 0 24 24">
+                    <path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" />
+                </svg>
+                Create New Book
+            </h2>
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" id="bookTitle" placeholder="Enter your book title...">
+            </div>
+            <div class="form-group">
+                <label>Author</label>
+                <input type="text" id="bookAuthor" placeholder="Your name...">
+            </div>
+            <div class="form-group">
+                <label>Genre</label>
+                <input type="text" id="bookGenre" placeholder="Fiction, Mystery, Romance...">
+            </div>
+            <div class="form-group">
+                <label>Cover Image (Optional)</label>
+                <input type="file" id="bookCover" accept="image/*">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createBook()">Create Book</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="editor-view" id="editorView">
+        <div class="editor-header">
+            <div class="editor-title-section">
+                <div class="editor-title" id="editorTitle"></div>
+                <div class="editor-author">by <span id="editorAuthor"></span></div>
+            </div>
+            <div class="editor-stats">
+                <div class="stat-item">
+                    <span><svg class="icon" viewBox="0 0 24 24">
+                            <path
+                                d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
+                        </svg></span>
+                    <span><span id="wordCount">0</span> words</span>
+                </div>
+                <div class="stat-item">
+                    <span>📄</span>
+                    <span><span id="pageCount">0</span> pages</span>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="closeEditor()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" />
+                </svg> <span>Library</span>
+            </button>
+        </div>
+
+        <div class="toolbar">
+            <button class="tool-btn" onclick="saveCurrentBook()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z" />
+                </svg> <span>Save</span>
+            </button>
+            <button class="tool-btn" onclick="signBook()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path
+                        d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
+                </svg> <span>Sign & Publish</span>
+            </button>
+            <button class="tool-btn" onclick="exportToPDF()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" />
+                </svg> <span>Export PDF</span>
+            </button>
+        </div>
+
+        <div class="editor-content">
+            <textarea class="writing-area" id="writingArea" placeholder="Begin your story..."
+                oninput="updateStats()"></textarea>
+        </div>
+    </div>
+
+    <div class="modal" id="signModal">
+        <div class="modal-content">
+            <h2><svg class="icon-lg" viewBox="0 0 24 24">
+                    <path
+                        d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" />
+                </svg> Edit Book Details</h2>
+            <p style="margin-bottom: 24px; color: #7a6c5d;">Once signed, your book will be saved as a PDF and cannot be
+                edited.</p>
+            <div class="form-group">
+                <label>Your Signature</label>
+                <input type="text" id="signature" placeholder="Sign your name...">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="closeSignModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmSign()">Sign & Publish</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="pdfViewerModal">
+        <div class="modal-content">
+            <div class="pdf-library-layout">
+                <!-- Sidebar -->
+                <div class="pdf-sidebar">
+                    <div class="pdf-sidebar-header">
+                        <h2>
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M19,2L14,6.5V17.5L19,13V2M6.5,5C4.55,5 2.45,5.4 1,6.5V21.16C1,21.41 1.25,21.66 1.5,21.66C1.6,21.66 1.65,21.59 1.75,21.59C3.1,20.94 5.05,20.5 6.5,20.5C8.45,20.5 10.55,20.9 12,22C13.35,21.15 15.8,20.5 17.5,20.5C19.15,20.5 20.85,20.81 22.25,21.56C22.35,21.61 22.4,21.59 22.5,21.59C22.75,21.59 23,21.34 23,21.09V6.5C22.4,6.05 21.75,5.75 21,5.5V19C19.9,18.65 18.7,18.5 17.5,18.5C15.8,18.5 13.35,19.15 12,20V6.5C10.55,5.4 8.45,5 6.5,5Z" />
+                            </svg>
+                            Library
+                        </h2>
+                        <button class="btn btn-secondary" onclick="setupLibraryFolder()"
+                            style="padding: 5px 10px; margin-right: 5px;" title="Select Library Folder">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M20,18H4V8H20M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6Z" />
+                            </svg>
+                        </button>
+                        <button class="btn btn-secondary" onclick="closePDFViewer()" style="padding: 5px 10px;">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path
+                                    d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="pdf-list" id="pdfList">
+                        <!-- PDF Items will be injected here -->
+                    </div>
+                </div>
+
+                <!-- Main Area -->
+                <div class="pdf-main-area">
+                    <!-- Toolbar -->
+                    <div class="pdf-toolbar" id="pdfToolbar" style="display: none;">
+                        <div class="tool-group">
+                            <button class="tool-btn-icon" onclick="toggleRoughWork()" title="Rough Work">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path
+                                        d="M3,3H21V5H3V3M3,7H21V9H3V7M3,11H21V13H3V11M3,15H21V17H3V15M3,19H21V21H3V19Z" />
+                                </svg>
+                            </button>
+                            <div style="width: 1px; height: 24px; background: var(--border-subtle); margin: 0 5px;">
+                            </div>
+                            <button class="tool-btn-icon" id="toolPen" onclick="activateTool('pen')" title="Pen">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path
+                                        d="M16.84,2.73C16.45,2.73 16.07,2.88 15.77,3.17L13.65,5.29L18.95,10.6L21.07,8.5C21.67,7.89 21.67,6.94 21.07,6.36L17.9,3.17C17.6,2.88 17.22,2.73 16.84,2.73M12.94,6L4.84,14.11L7.4,14.39L7.58,16.68L9.86,16.85L10.15,19.41L18.25,11.3M4.25,15.04L2.5,21.73L9.2,19.94L8.96,17.78L6.65,17.61L6.47,15.29" />
+                                </svg>
+                            </button>
+                            <button class="tool-btn-icon" id="toolHighlight" onclick="activateTool('highlight')"
+                                title="Highlighter">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path
+                                        d="M18.5,1.15C17.97,1.15 17.46,1.34 17.07,1.73L11.26,7.55L16.91,13.2L22.73,7.39C23.5,6.61 23.5,5.35 22.73,4.56L19.89,1.73C19.5,1.34 19,1.15 18.5,1.15M10.3,8.5L4.34,14.46C3.56,15.24 3.56,16.5 4.36,17.31C3.14,17.54 1.9,18.77 1.67,20C1.57,20.56 1.81,21.18 2.29,21.67C2.77,22.14 3.4,22.37 3.96,22.27C5.22,22.04 6.45,20.8 6.68,19.58C7.46,20.38 8.72,20.38 9.5,19.6L15.46,13.66L10.3,8.5Z" />
+                                </svg>
+                            </button>
+                            <button class="tool-btn-icon" id="toolEraser" onclick="activateTool('eraser')"
+                                title="Eraser">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path
+                                        d="M16.24,3.56L21.19,8.5C21.97,9.29 21.97,10.55 21.19,11.34L12,20.53C10.44,22.09 7.91,22.09 6.34,20.53L2.81,17C2.03,16.21 2.03,14.95 2.81,14.16L13.41,3.56C14.2,2.78 15.46,2.78 16.24,3.56M4.22,15.58L7.76,19.11C8.54,19.9 9.8,19.9 10.59,19.11L14.12,15.58L9.17,10.63L4.22,15.58Z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="tool-group">
+                            <button class="tool-btn-icon" onclick="previousPage()">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path d="M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z" />
+                                </svg>
+                            </button>
+                            <span style="font-weight: 500; color: var(--text-secondary); font-size: 0.9rem;">
+                                <span id="currentPage">1</span> / <span id="totalPages">--</span>
+                            </span>
+                            <button class="tool-btn-icon" onclick="nextPage()">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3D Book Container -->
+                    <div id="book3DContainer">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">
+                                <svg class="icon-xl" style="width: 64px; height: 64px;" viewBox="0 0 24 24">
+                                    <path
+                                        d="M19,2L14,6.5V17.5L19,13V2M6.5,5C4.55,5 2.45,5.4 1,6.5V21.16C1,21.41 1.25,21.66 1.5,21.66C1.6,21.66 1.65,21.59 1.75,21.59C3.1,20.94 5.05,20.5 6.5,20.5C8.45,20.5 10.55,20.9 12,22C13.35,21.15 15.8,20.5 17.5,20.5C19.15,20.5 20.85,20.81 22.25,21.56C22.35,21.61 22.4,21.59 22.5,21.59C22.75,21.59 23,21.34 23,21.09V6.5C22.4,6.05 21.75,5.75 21,5.5V19C19.9,18.65 18.7,18.5 17.5,18.5C15.8,18.5 13.35,19.15 12,20V6.5C10.55,5.4 8.45,5 6.5,5Z" />
+                                </svg>
+                            </div>
+                            <p>Select a PDF to view</p>
+                        </div>
+                    </div>
+
+                    <!-- Rough Work Sidebar -->
+                    <div class="rough-work-sidebar" id="roughWorkSidebar">
+                        <div class="rough-work-header">
+                            <span>Rough Work</span>
+                            <button class="tool-btn-icon" onclick="toggleRoughWork()">
+                                <svg class="icon" viewBox="0 0 24 24">
+                                    <path
+                                        d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z" />
+                                </svg>
+                            </button>
+                        </div>
+                        <textarea class="rough-work-area" id="roughWorkArea"
+                            placeholder="Jot down your ideas here..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        // Set PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let pdfFiles = [];
+        let currentPDF = null;
+        let currentPageNum = 1;
+        let totalPagesCount = 0;
+        let soundEnabled = false; // Force disabled
+        const ICONS = {
+            sun: '<svg class="icon" viewBox="0 0 24 24"><path d="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,5.29C7.24,5.84 6.94,6.44 6.6,7.08L3.34,7M3.34,17L6.6,16.92C6.94,17.56 7.24,18.16 7.5,18.71L3.34,17M20.66,17L16.5,18.71C16.76,18.16 17.06,17.56 17.4,16.92L20.66,17M20.66,7L17.4,7.08C17.06,6.44 16.76,5.84 16.5,5.29L20.66,7M12,22L9.61,18.58C10.35,18.85 11.16,19 12,19C12.84,19 13.65,18.85 14.39,18.58L12,22Z" /></svg>',
+            moon: '<svg class="icon" viewBox="0 0 24 24"><path d="M17.75,4.09L15.22,6.03L16.13,9.09L13.5,7.28L10.87,9.09L11.78,6.03L9.25,4.09L12.44,4L13.5,1L14.56,4L17.75,4.09M21.25,11L19.61,12.25L20.2,14.23L18.5,13.06L16.8,14.23L17.39,12.25L15.75,11L17.81,10.95L18.5,9L19.19,10.95L21.25,11M18.97,15.95C19.8,15.87 20.69,17.05 20.16,17.8C19.84,18.25 19.5,18.67 19.08,19.07C15.17,23 8.84,23 4.94,19.07C1.03,15.17 1.03,8.83 4.94,4.93C5.34,4.53 5.76,4.17 6.21,3.85C6.96,3.32 8.14,4.21 8.06,5.04C6.93,10.39 11.61,15.06 17,14.06C17.73,13.93 18.36,14.6 18.97,15.95Z" /></svg>',
+            sound: '<svg class="icon" viewBox="0 0 24 24"><path d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.84 14,18.7V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z" /></svg>',
+            mute: '<svg class="icon" viewBox="0 0 24 24"><path d="M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z" /></svg>',
+            trash: '<svg class="icon" viewBox="0 0 24 24"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z" /></svg>',
+            book: '<svg class="icon" viewBox="0 0 24 24"><path d="M19,2L14,6.5V17.5L19,13V2M6.5,5C4.55,5 2.45,5.4 1,6.5V21.16C1,21.41 1.25,21.66 1.5,21.66C1.6,21.66 1.65,21.59 1.75,21.59C3.1,20.94 5.05,20.5 6.5,20.5C8.45,20.5 10.55,20.9 12,22C13.35,21.15 15.8,20.5 17.5,20.5C19.15,20.5 20.85,20.81 22.25,21.56C22.35,21.61 22.4,21.59 22.5,21.59C22.75,21.59 23,21.34 23,21.09V6.5C22.4,6.05 21.75,5.75 21,5.5V19C19.9,18.65 18.7,18.5 17.5,18.5C15.8,18.5 13.35,19.15 12,20V6.5C10.55,5.4 8.45,5 6.5,5Z" /></svg>',
+            check: '<svg class="icon" viewBox="0 0 24 24"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z" /></svg>',
+            file: '<svg class="icon" viewBox="0 0 24 24"><path d="M13,9V3.5L18.5,9M6,2C4.89,2 4,2.89 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6Z" /></svg>',
+            bookLg: '<svg class="icon-xl" style="width: 64px; height: 64px;" viewBox="0 0 24 24"><path d="M19,2L14,6.5V17.5L19,13V2M6.5,5C4.55,5 2.45,5.4 1,6.5V21.16C1,21.41 1.25,21.66 1.5,21.66C1.6,21.66 1.65,21.59 1.75,21.59C3.1,20.94 5.05,20.5 6.5,20.5C8.45,20.5 10.55,20.9 12,22C13.35,21.15 15.8,20.5 17.5,20.5C19.15,20.5 20.85,20.81 22.25,21.56C22.35,21.61 22.4,21.59 22.5,21.59C22.75,21.59 23,21.34 23,21.09V6.5C22.4,6.05 21.75,5.75 21,5.5V19C19.9,18.65 18.7,18.5 17.5,18.5C15.8,18.5 13.35,19.15 12,20V6.5C10.55,5.4 8.45,5 6.5,5Z" /></svg>'
+        };
+
+        async function openPDFViewer() {
+            if (!writingHandle) {
+                alert('Please select a writing folder first');
+                return;
+            }
+            document.getElementById('pdfViewerModal').classList.add('active');
+            await loadPDFFiles();
+        }
+
+        function closePDFViewer() {
+            document.getElementById('pdfViewerModal').classList.remove('active');
+            currentPDF = null;
+            currentPageNum = 1;
+            document.getElementById('book3DContainer').innerHTML = `
+                <div id="emptyPDFState" style="text-align: center; color: #9b8f7f;">
+                    <div style="margin-bottom: 20px;">${ICONS.bookLg}</div>
+                    <h3 style="color: #d4c5b0; margin-bottom: 10px;">No PDF Selected</h3>
+                    <p>Select a PDF from the library to view</p>
+                </div>
+            `;
+            document.getElementById('pdfToolbar').style.display = 'none';
+        }
+
+        async function loadPDFFiles() {
+            const listContainer = document.getElementById('pdfList');
+            listContainer.innerHTML = '<p style="color: #9b8f7f; text-align: center; padding: 20px;">Scanning for PDFs...</p>';
+
+            pdfFiles = [];
+
+            const handle = libraryHandle || writingHandle;
+            if (!handle) return;
+
+            try {
+                for await (const entry of handle.values()) {
+                    if (entry.kind === 'file' && entry.name.toLowerCase().endsWith('.pdf')) {
+                        pdfFiles.push(entry);
+                    }
+                }
+
+                if (pdfFiles.length === 0) {
+                    listContainer.innerHTML = `
+                        <div style="text-align: center; padding: 40px 20px; color: #9b8f7f;">
+                            <div style="margin-bottom: 15px;">${ICONS.file}</div>
+                            <p>No PDF files found in this folder</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listContainer.innerHTML = pdfFiles.map((file, index) => `
+                    <div class="pdf-item" onclick="openPDFBook(${index})" style="
+                        padding: 15px;
+                        margin-bottom: 10px;
+                        background: #3a342c;
+                        border-radius: 10px;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                        border: 2px solid transparent;
+                    " onmouseover="this.style.background='#4a4338'; this.style.borderColor='#8b6f4e';" 
+                       onmouseout="this.style.background='#3a342c'; this.style.borderColor='transparent';">
+                        <div style="color: #d4c5b0; font-weight: 500; margin-bottom: 5px; word-break: break-word; display: flex; align-items: center; gap: 8px;">
+                            ${ICONS.file} ${file.name}
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error('Error loading PDFs:', err);
+                listContainer.innerHTML = '<p style="color: #e57373; text-align: center; padding: 20px;">Error loading PDFs</p>';
+            }
+        }
+
+        async function setupWritingFolder() {
+            try {
+                writingHandle = await window.showDirectoryPicker({
+                    mode: 'readwrite'
+                });
+
+                // Request permission if needed
+                if ((await writingHandle.queryPermission({ mode: 'readwrite' })) !== 'granted') {
+                    if ((await writingHandle.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+                        alert('Permission denied to access the folder.');
+                        return;
+                    }
+                }
+
+                document.getElementById('setupScreen').classList.remove('active');
+                document.getElementById('mainApp').style.display = 'block';
+                await saveDirectoryHandle(writingHandle);
+                await loadBooks();
+                showNotification('Writing folder connected');
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('Error selecting folder:', err);
+                    alert('Could not access the folder. Please try again.');
+                }
+            }
+        }
+
+        async function changeWritingFolder() {
+            await setupWritingFolder();
+        }
+
+        async function setupLibraryFolder() {
+            try {
+                libraryHandle = await window.showDirectoryPicker({
+                    mode: 'read'
+                });
+
+                showNotification('Library folder connected');
+                await loadPDFFiles();
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    console.error('Error selecting library folder:', err);
+                    alert('Could not access the library folder.');
+                }
+            }
+        }
+        async function openPDFBook(index) {
+            const file = pdfFiles[index];
+            currentFileName = file.name;
+
+            // Update active state in list
+            const items = document.querySelectorAll('.pdf-item');
+            items.forEach(item => item.classList.remove('active'));
+            if (items[index]) items[index].classList.add('active');
+
+            try {
+                const fileObj = await file.getFile();
+                const blob = new Blob([await fileObj.arrayBuffer()], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+
+                // Load the PDF with proper configuration
+                const loadingTask = pdfjsLib.getDocument({
+                    url: url,
+                    cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+                    cMapPacked: true,
+                    standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/',
+                });
+
+                const pdf = await loadingTask.promise;
+                currentPDF = pdf;
+                totalPagesCount = pdf.numPages;
+                currentPageNum = 1;
+
+                document.getElementById('totalPages').textContent = totalPagesCount;
+                document.getElementById('currentPage').textContent = currentPageNum;
+                document.getElementById('pdfToolbar').style.display = 'flex';
+
+                await renderBook3D();
+                showNotification(`Opened: ${file.name}`);
+
+                // Load sidecar data
+                await loadSidecarData(file.name);
+
+            } catch (err) {
+                console.error('Error loading PDF:', err);
+                alert(`Could not open this PDF file. It may be corrupted, password-protected, or in an unsupported format.\n\nFile: ${file.name}\nError: ${err.message}`);
+            }
+        }
+
+        let pageFlip = null;
+        let renderedPages = new Set();
+
+        async function renderBook3D() {
+            const container = document.getElementById('book3DContainer');
+            container.innerHTML = '';
+            renderedPages.clear();
+
+            try {
+                // Create a container for the flipbook
+                const flipBookElement = document.createElement('div');
+                flipBookElement.id = 'flipbook';
+                flipBookElement.style.display = 'none';
+                container.appendChild(flipBookElement);
+
+                // Get dimensions from the first page
+                const page1 = await currentPDF.getPage(1);
+                const viewport = page1.getViewport({ scale: 1 });
+                const targetHeight = 550;
+                const scale = targetHeight / viewport.height;
+                const scaledViewport = page1.getViewport({ scale });
+
+                // Initialize PageFlip
+                pageFlip = new St.PageFlip(flipBookElement, {
+                    width: scaledViewport.width,
+                    height: scaledViewport.height,
+                    size: 'fixed',
+                    minWidth: 300,
+                    maxWidth: 1000,
+                    minHeight: 400,
+                    maxHeight: 800,
+                    maxShadowOpacity: 0.5,
+                    showCover: true,
+                    mobileScrollSupport: false,
+                    clickEventForward: true, // Allow clicks to pass through for drawing
+                    useMouseEvents: false // Disable mouse drag/click to flip
+                });
+
+                // Generate empty page placeholders
+                const pages = [];
+                if (totalPagesCount > 50) {
+                    showNotification('📚 Large PDF detected. Optimizing...');
+                }
+
+                for (let i = 1; i <= totalPagesCount; i++) {
+                    const pageDiv = document.createElement('div');
+                    pageDiv.className = 'page';
+                    pageDiv.style.backgroundColor = '#fdfaf7';
+                    pageDiv.style.overflow = 'hidden';
+                    pageDiv.dataset.pageIndex = i; // Store 1-based index
+
+                    // Add page number
+                    const pageNum = document.createElement('div');
+                    pageNum.textContent = i;
+                    pageNum.style.cssText = `
+                        position: absolute;
+                        bottom: 10px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        font-size: 12px;
+                        color: #9b8f7f;
+                        z-index: 10;
+                    `;
+                    pageDiv.appendChild(pageNum);
+
+                    // Canvas placeholder
+                    const canvas = document.createElement('canvas');
+                    canvas.width = scaledViewport.width;
+                    canvas.height = scaledViewport.height;
+                    canvas.style.width = '100%';
+                    canvas.style.height = '100%';
+                    canvas.id = `page-canvas-${i}`;
+
+                    pageDiv.appendChild(canvas);
+                    pages.push(pageDiv);
+                }
+
+                // Load pages into PageFlip
+                pageFlip.loadFromHTML(pages);
+
+                // Show the book now
+                flipBookElement.style.display = 'block';
+
+                // Helper to render a specific page
+                const renderPage = async (pageNum) => {
+                    if (renderedPages.has(pageNum)) return;
+
+                    try {
+                        const canvas = document.getElementById(`page-canvas-${pageNum}`);
+                        if (!canvas) return;
+
+                        const pdfPage = await currentPDF.getPage(pageNum);
+                        const context = canvas.getContext('2d');
+
+                        // Clear canvas before rendering
+                        context.clearRect(0, 0, canvas.width, canvas.height);
+
+                        await pdfPage.render({
+                            canvasContext: context,
+                            viewport: scaledViewport
+                        }).promise;
+
+                        renderedPages.add(pageNum);
+
+                        // Draw annotations if any
+                        drawAnnotations(pageNum);
+
+                    } catch (e) {
+                        console.error(`Error rendering page ${pageNum}:`, e);
+                    }
+                };
+
+                // Initial render: Cover + first few pages
+                await renderPage(1);
+                if (totalPagesCount >= 2) await renderPage(2);
+                if (totalPagesCount >= 3) await renderPage(3);
+
+                // Event listeners for lazy loading
+                pageFlip.on('flip', (e) => {
+                    const current = e.data + 1; // 1-based index of the left page (or single page)
+                    document.getElementById('currentPage').textContent = current;
+                    playSound('save');
+
+                    // Render current pages and neighbors
+                    // e.data is index of the new page. 
+                    // In 2-page mode, it might be the left page index.
+                    // We should render a range around the current page.
+
+                    const range = 2; // Render +/- 2 pages
+                    const start = Math.max(1, current - range);
+                    const end = Math.min(totalPagesCount, current + range + 1); // +1 for right page
+
+                    for (let i = start; i <= end; i++) {
+                        renderPage(i);
+                    }
+
+                    // Optional: Unload distant pages to save memory for VERY large PDFs
+                    // For now, we keep them as browser handles canvas memory well enough usually
+                    // unless it's hundreds of pages.
+                    if (renderedPages.size > 50) {
+                        // Simple cleanup strategy: clear pages far away
+                        for (let p of renderedPages) {
+                            if (Math.abs(p - current) > 10) {
+                                const canvas = document.getElementById(`page-canvas-${p}`);
+                                if (canvas) {
+                                    const ctx = canvas.getContext('2d');
+                                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                                    renderedPages.delete(p);
+                                }
+                            }
+                        }
+                    }
+                });
+
+                document.getElementById('totalPages').textContent = totalPagesCount;
+
+            } catch (err) {
+                console.error('Error rendering book:', err);
+                container.innerHTML = `
+                    <div style="text-align: center; color: #e57373;">
+                        <div style="font-size: 3em; margin-bottom: 20px;">⚠️</div>
+                        <h3 style="color: #e57373; margin-bottom: 10px;">Error Rendering Book</h3>
+                        <p>${err.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function nextPage() {
+            if (pageFlip) {
+                pageFlip.flipNext();
+            }
+        }
+
+        function previousPage() {
+            if (pageFlip) {
+                pageFlip.flipPrev();
+            }
+        }
+        let books = [];
+        let currentBook = null;
+        let writingHandle = null;
+        let libraryHandle = null;
+        let darkMode = false;
+        let autoSaveInterval = null;
+
+        // Load preferences from localStorage
+        function loadPreferences() {
+            try {
+                const savedDarkMode = localStorage.getItem('coffeePages_darkMode');
+                const savedSound = localStorage.getItem('coffeePages_soundEnabled');
+
+                if (savedDarkMode === 'true') {
+                    darkMode = true;
+                    document.body.classList.add('dark-mode');
+                    const themeIcon = document.getElementById('themeIcon');
+                    if (themeIcon) themeIcon.innerHTML = ICONS.sun;
+                }
+
+                // Sound preference ignored
+            } catch (err) {
+                console.log('Could not load preferences:', err);
+            }
+        }
+
+        // Initialize app
+        // Initialize app
+        async function init() {
+            // First check if File System Access API is supported
+            if (!('showDirectoryPicker' in window)) {
+                alert('Your browser does not support the File System Access API. Please use a modern browser like Chrome, Edge, or Opera.');
+                return;
+            }
+
+            loadPreferences();
+
+            // Try to restore directory handle from IndexedDB
+            try {
+                const db = await openDB();
+                const transaction = db.transaction(['handles'], 'readonly');
+                const store = transaction.objectStore('handles');
+                const request = store.get('writingFolder');
+
+                request.onsuccess = async () => {
+                    const storedHandle = request.result;
+                    if (storedHandle) {
+                        try {
+                            // Verify we still have permission
+                            const permission = await storedHandle.queryPermission({ mode: 'readwrite' });
+                            if (permission === 'granted') {
+                                writingHandle = storedHandle;
+                                document.getElementById('setupScreen').classList.remove('active');
+                                document.getElementById('mainApp').style.display = 'block';
+                                await loadBooks();
+                                gsap.from('.container', { opacity: 0, y: 30, duration: 0.8 });
+                            } else if (permission === 'prompt') {
+                                // Request permission again
+                                const newPermission = await storedHandle.requestPermission({ mode: 'readwrite' });
+                                if (newPermission === 'granted') {
+                                    writingHandle = storedHandle;
+                                    document.getElementById('setupScreen').classList.remove('active');
+                                    document.getElementById('mainApp').style.display = 'block';
+                                    await loadBooks();
+                                    gsap.from('.container', { opacity: 0, y: 30, duration: 0.8 });
+                                }
+                            }
+                        } catch (err) {
+                            console.log('Could not restore directory access:', err);
+                        }
+                    }
+                };
+
+                request.onerror = () => {
+                    console.log('No saved directory found');
+                };
+            } catch (err) {
+                console.log('Could not check for saved directory:', err);
+            }
+        }
+
+        // IndexedDB helper functions
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open('CoffeePagesDB', 1);
+
+                request.onerror = () => reject(request.error);
+                request.onsuccess = () => resolve(request.result);
+
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains('handles')) {
+                        db.createObjectStore('handles');
+                    }
+                };
+            });
+        }
+
+        async function saveDirectoryHandle(handle) {
+            try {
+                const db = await openDB();
+                const transaction = db.transaction(['handles'], 'readwrite');
+                const store = transaction.objectStore('handles');
+                store.put(handle, 'writingFolder');
+
+                return new Promise((resolve, reject) => {
+                    transaction.oncomplete = () => resolve();
+                    transaction.onerror = () => reject(transaction.error);
+                });
+            } catch (err) {
+                console.error('Error saving directory handle:', err);
+            }
+        }
+
+
+
+        // Call initialize on page load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        function createAmbientParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 12; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 60 + 40;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 25 + 's';
+                particle.style.animationDuration = (Math.random() * 15 + 20) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createAmbientParticles();
+
+
+
+        async function loadBooks() {
+            books = [];
+            for await (const entry of writingHandle.values()) {
+                if (entry.kind === 'file' && entry.name.endsWith('.json')) {
+                    try {
+                        const file = await entry.getFile();
+                        const content = await file.text();
+                        const book = JSON.parse(content);
+                        books.push(book);
+                    } catch (err) {
+                        console.error('Error loading book:', err);
+                    }
+                }
+            }
+            renderBooks();
+        }
+
+        function renderBooks() {
+            const grid = document.getElementById('bookGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (books.length === 0) {
+                grid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            grid.innerHTML = books.map(book => `
+                <div class="book-card" onclick="openBook('${book.id}')">
+                    <div class="book-actions">
+                        <button class="action-btn" onclick="event.stopPropagation(); deleteBook('${book.id}')" title="Delete book">${ICONS.trash}</button>
+                    </div>
+                    <div class="book-cover">
+                        ${book.cover ? `<img src="${book.cover}" alt="${book.title}">` : ICONS.bookLg}
+                    </div>
+                    <div class="book-info">
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">by ${book.author}</div>
+                        <div class="book-meta">
+                            <span>${book.wordCount || 0} words</span>
+                            <span class="badge ${book.signed ? 'badge-published' : 'badge-draft'}">
+                                ${book.signed ? `${ICONS.check} Published` : 'Draft'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            gsap.from('.book-card', { opacity: 0, y: 30, stagger: 0.08, duration: 0.5 });
+        }
+
+        function openCreateModal() {
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.remove('active');
+            document.getElementById('bookTitle').value = '';
+            document.getElementById('bookAuthor').value = '';
+            document.getElementById('bookGenre').value = '';
+            document.getElementById('bookCover').value = '';
+        }
+
+        async function createBook() {
+            const title = document.getElementById('bookTitle').value.trim();
+            if (!title) {
+                alert('Please enter a book title');
+                return;
+            }
+
+            const author = document.getElementById('bookAuthor').value.trim() || 'Anonymous';
+            const genre = document.getElementById('bookGenre').value.trim() || 'Fiction';
+            const coverFile = document.getElementById('bookCover').files[0];
+            let cover = null;
+
+            if (coverFile) {
+                cover = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.readAsDataURL(coverFile);
+                });
+            }
+
+            const book = {
+                id: Date.now().toString(),
+                title: title,
+                author: author,
+                genre: genre,
+                cover: cover,
+                content: '',
+                signed: false,
+                createdAt: new Date().toISOString(),
+                lastEdited: new Date().toISOString(),
+                wordCount: 0,
+                status: 'Draft'
+            };
+
+            books.push(book);
+            await saveBookToFile(book);
+            closeCreateModal();
+            renderBooks();
+            playSound('create');
+            showNotification('Book created successfully!');
+        }
+
+        async function saveBookToFile(book) {
+            if (!writingHandle) return;
+            const fileName = `${book.id}.json`;
+            const fileHandle = await writingHandle.getFileHandle(fileName, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(JSON.stringify(book, null, 2));
+            await writable.close();
+        }
+
+        function openBook(bookId) {
+            currentBook = books.find(b => b.id === bookId);
+            if (!currentBook) return;
+
+            document.getElementById('editorView').classList.add('active');
+            document.getElementById('editorTitle').textContent = currentBook.title;
+            document.getElementById('editorAuthor').textContent = currentBook.author;
+            document.getElementById('writingArea').value = currentBook.content || '';
+
+            if (currentBook.signed) {
+                document.getElementById('writingArea').disabled = true;
+                document.getElementById('writingArea').style.opacity = '0.6';
+            } else {
+                document.getElementById('writingArea').disabled = false;
+                document.getElementById('writingArea').style.opacity = '1';
+            }
+
+            updateStats();
+            startAutoSave();
+        }
+
+        function closeEditor() {
+            document.getElementById('editorView').classList.remove('active');
+            stopAutoSave();
+            if (currentBook && !currentBook.signed) {
+                saveCurrentBook();
+            }
+            currentBook = null;
+        }
+
+        async function saveCurrentBook() {
+            if (!currentBook) return;
+            currentBook.content = document.getElementById('writingArea').value;
+            currentBook.lastEdited = new Date().toISOString();
+            currentBook.wordCount = parseInt(document.getElementById('wordCount').textContent);
+
+            const bookIndex = books.findIndex(b => b.id === currentBook.id);
+            if (bookIndex !== -1) {
+                books[bookIndex] = currentBook;
+            }
+
+            await saveBookToFile(currentBook);
+        }
+
+        function startAutoSave() {
+            stopAutoSave();
+            autoSaveInterval = setInterval(() => {
+                if (currentBook && !currentBook.signed) {
+                    saveCurrentBook();
+                    showNotification('Auto-saved');
+                    playSound('save');
+                }
+            }, 30000);
+        }
+
+        function stopAutoSave() {
+            if (autoSaveInterval) {
+                clearInterval(autoSaveInterval);
+                autoSaveInterval = null;
+            }
+        }
+
+        function updateStats() {
+            const content = document.getElementById('writingArea').value;
+            const words = content.trim().split(/\s+/).filter(w => w.length > 0).length;
+            const pages = Math.ceil(words / 250) || 1;
+
+            document.getElementById('wordCount').textContent = words;
+            document.getElementById('pageCount').textContent = pages;
+        }
+
+        function saveBook() {
+            saveCurrentBook();
+            showNotification('Draft saved successfully!');
+            playSound('save');
+        }
+
+        function signBook() {
+            if (!currentBook) return;
+            if (currentBook.signed) {
+                alert('This book is already signed and published!');
+                return;
+            }
+            document.getElementById('signModal').classList.add('active');
+            document.getElementById('signature').value = '';
+        }
+
+        function closeSignModal() {
+            document.getElementById('signModal').classList.remove('active');
+        }
+
+        async function confirmSign() {
+            const signature = document.getElementById('signature').value.trim();
+            if (!signature) {
+                alert('Please enter your signature');
+                return;
+            }
+
+            currentBook.content = document.getElementById('writingArea').value;
+            currentBook.signed = true;
+            currentBook.signedBy = signature;
+            currentBook.signedAt = new Date().toISOString();
+            currentBook.status = 'Published';
+            currentBook.wordCount = parseInt(document.getElementById('wordCount').textContent);
+
+            await saveBookToFile(currentBook);
+            await generatePDF(currentBook);
+
+            const bookIndex = books.findIndex(b => b.id === currentBook.id);
+            if (bookIndex !== -1) {
+                books[bookIndex] = currentBook;
+            }
+
+            closeSignModal();
+            closeEditor();
+            renderBooks();
+
+            showNotification('Book published! Check your folder for the HTML file.');
+            // Sound removed
+        }
+
+        async function generatePDF(book) {
+            if (!writingHandle) return;
+
+            // Split content into pages (approximately 250 words per page)
+            const words = book.content.trim().split(/\s+/);
+            const wordsPerPage = 250;
+            const pages = [];
+
+            for (let i = 0; i < words.length; i += wordsPerPage) {
+                pages.push(words.slice(i, i + wordsPerPage).join(' '));
+            }
+
+            function formatPageContent(content) {
+                const paragraphs = content.split(/\n\n+/);
+                return paragraphs.map(p => `<p>${p.trim()}</p>`).join('');
+            }
+
+            // Generate professional book HTML
+            const htmlContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>${book.title}</title>
+    <style>
+        @page {
+            size: 6in 9in;
+            margin: 0.75in 0.5in;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Baskerville', 'Georgia', 'Times New Roman', serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #2a2a2a;
+            margin: 0;
+            padding: 0;
+            width: 6in;
+            max-width: 6in;
+        }
+        
+        .cover-page {
+            page-break-after: always;
+            height: 9in;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, #f9f6f1 0%, #ede5dc 100%);
+            padding: 1in;
+        }
+        
+        .title {
+            font-size: 32pt;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+            color: #3a2f26;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+        
+        .author {
+            font-size: 16pt;
+            font-style: italic;
+            color: #6e5a42;
+            margin-bottom: 50px;
+        }
+        
+        .genre {
+            font-size: 10pt;
+            color: #9b8f7f;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        
+        .info-page {
+            page-break-after: always;
+            padding: 50px 0;
+            font-size: 10pt;
+            color: #666;
+        }
+        
+        .info-page h2 {
+            font-size: 14pt;
+            color: #3a2f26;
+            margin-bottom: 30px;
+            font-weight: 600;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        
+        .info-page p {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .signature {
+            margin-top: 50px;
+            font-style: italic;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        
+        .content-page {
+            page-break-after: always;
+            padding: 0;
+            min-height: 7.5in;
+        }
+        
+        .content-page:last-of-type {
+            page-break-after: avoid;
+        }
+        
+        .page-content {
+            text-align: justify;
+            hyphens: auto;
+            margin-bottom: 20px;
+        }
+        
+        .page-number {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 9pt;
+            color: #999;
+        }
+        
+        .content-page p {
+            text-indent: 1.5em;
+            margin-bottom: 0.8em;
+            line-height: 1.6;
+        }
+        
+        .content-page p:first-child {
+            text-indent: 0;
+        }
+        
+        .copyright-page {
+            page-break-before: always;
+            padding: 50px 0;
+            font-size: 9pt;
+            color: #666;
+            text-align: center;
+        }
+        
+        .copyright-page p {
+            text-indent: 0;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .divider {
+            width: 50%;
+            height: 1px;
+            background: #ddd;
+            margin: 30px auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="cover-page">
+        <div class="title">${book.title}</div>
+        <div class="author">by ${book.author}</div>
+        <div class="genre">${book.genre}</div>
+    </div>
+    
+    <div class="info-page">
+        <h2>Publication Information</h2>
+        <p><strong>Title:</strong> ${book.title}</p>
+        <p><strong>Author:</strong> ${book.author}</p>
+        <p><strong>Genre:</strong> ${book.genre}</p>
+        <p><strong>Word Count:</strong> ${book.wordCount.toLocaleString()} words</p>
+        <p><strong>Pages:</strong> ${pages.length + 3}</p>
+        <p><strong>Published:</strong> ${new Date(book.signedAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            })}</p>
+        
+        <div class="signature">
+            <p><strong>Digitally Signed by:</strong> ${book.signedBy}</p>
+            <p><em>${new Date(book.signedAt).toLocaleString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            })}</em></p>
+        </div>
+    </div>
+    
+    ${pages.map((pageContent, index) => `
+    <div class="content-page">
+        <div class="page-content">
+            ${formatPageContent(pageContent)}
+        </div>
+        <div class="page-number">${index + 1}</div>
+    </div>
+    `).join('')}
+    
+    <div class="copyright-page">
+        <div class="divider"></div>
+        <p><strong>Copyright © ${new Date(book.signedAt).getFullYear()} by ${book.author}</strong></p>
+        <p>All rights reserved.</p>
+        <p>No part of this publication may be reproduced, distributed, or transmitted<br>
+        in any form or by any means without the prior written permission of the author.</p>
+        <div class="divider"></div>
+        <p><strong>Published on ${new Date(book.signedAt).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            })}</strong></p>
+        <p style="margin-top: 50px; font-style: italic; color: #9b8f7f;">Created with Coffee & Pages<br>Professional Writing Studio</p>
+    </div>
+</body>
+</html>`;
+
+            const fileName = `${book.title.replace(/[^a-z0-9]/gi, '_')}_PUBLISHED.html`;
+
+            try {
+                const fileHandle = await writingHandle.getFileHandle(fileName, { create: true });
+                const writable = await fileHandle.createWritable();
+                await writable.write(new Blob([htmlContent], { type: 'text/html' }));
+                await writable.close();
+
+                showNotification('Book published and saved to your folder! Open the HTML file in your browser and use "Print to PDF" to create a PDF.');
+            } catch (err) {
+                console.error('Error saving book:', err);
+                showNotification('Error saving published book');
+            }
+        }
+
+        async function deleteBook(bookId) {
+            if (!confirm('Are you sure you want to delete this book? This cannot be undone!')) return;
+
+            books = books.filter(b => b.id !== bookId);
+
+            if (writingHandle) {
+                try {
+                    await writingHandle.removeEntry(`${bookId}.json`);
+                } catch (err) {
+                    console.error('Error deleting file:', err);
+                }
+            }
+
+            renderBooks();
+            showNotification('Book deleted');
+            playSound('delete');
+        }
+
+        async function exportToPDF() {
+            if (!currentBook) return;
+
+            const element = document.createElement('div');
+            element.innerHTML = `
+                <div style="padding: 40px; font-family: 'Baskerville', 'Georgia', serif; line-height: 1.6;">
+                    <h1 style="text-align: center; margin-bottom: 10px;">${currentBook.title}</h1>
+                    <p style="text-align: center; font-style: italic; margin-bottom: 40px;">by ${currentBook.author}</p>
+                    <div style="white-space: pre-wrap;">${document.getElementById('writingArea').value}</div>
+                </div>
+            `;
+
+            const opt = {
+                margin: 1,
+                filename: `${currentBook.title}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            try {
+                showNotification('Generating PDF...');
+                await html2pdf().set(opt).from(element).save();
+                showNotification('PDF exported successfully!');
+            } catch (err) {
+                console.error('Error exporting PDF:', err);
+                showNotification('Error exporting PDF');
+            }
+        }
+
+        function exportBook() {
+            if (!currentBook) return;
+
+            const content = `${currentBook.title}\nby ${currentBook.author}\n\n${document.getElementById('writingArea').value}`;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentBook.title}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showNotification('Book exported successfully!');
+        }
+
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark-mode');
+            document.getElementById('themeIcon').innerHTML = darkMode ? ICONS.sun : ICONS.moon;
+            try {
+                localStorage.setItem('coffeePages_darkMode', darkMode.toString());
+            } catch (err) {
+                console.log('Could not save dark mode preference:', err);
+            }
+        }
+
+        function toggleSound() {
+            // Sound toggle removed
+        }
+
+        function playSound(type) {
+            // Sound removed
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `<div style="display:flex;align-items:center;gap:10px">${ICONS.check} ${message}</div>`;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.4s ease reverse';
+                setTimeout(() => notification.remove(), 400);
+            }, 2500);
+        }
+
+        document.getElementById('writingArea').addEventListener('keydown', (e) => {
+            // Sound logic removed
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                if (currentBook && !currentBook.signed) {
+                    saveBook();
+                }
+            }
+
+            if (e.key === 'Escape') {
+                if (document.getElementById('createModal').classList.contains('active')) {
+                    closeCreateModal();
+                }
+                if (document.getElementById('signModal').classList.contains('active')) {
+                    closeSignModal();
+                }
+            }
+        });
+
+        document.getElementById('createModal').addEventListener('click', (e) => {
+            if (e.target.id === 'createModal') {
+                closeCreateModal();
+            }
+        });
+
+        document.getElementById('signModal').addEventListener('click', (e) => {
+            if (e.target.id === 'signModal') {
+                closeSignModal();
+            }
+        });
+
+        window.addEventListener('beforeunload', (e) => {
+            if (currentBook && !currentBook.signed) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        console.log('%c☕ Coffee & Pages', 'font-size: 24px; font-weight: 600; color: #8b6f4e;');
+        console.log('%cProfessional Writing Studio', 'font-size: 14px; color: #7a6c5d;');
+        console.log('%c\nKeyboard Shortcuts:', 'font-size: 12px; font-weight: 600; color: #3a2f26; margin-top: 10px;');
+        console.log('  Ctrl/Cmd + S : Save draft');
+        console.log('  Escape : Close modals');
+        console.log('%c\nHappy Writing! ✍️', 'font-size: 14px; color: #8b6f4e; font-weight: 600;');
+        // Sidecar Data Management
+        let currentSidecarData = {
+            roughWork: '',
+            annotations: {}
+        };
+
+        async function loadSidecarData(pdfName) {
+            currentSidecarData = {
+                roughWork: '',
+                annotations: {}
+            };
+
+            // Reset UI
+            document.getElementById('roughWorkArea').value = '';
+
+            if (!writingHandle) return;
+
+            const sidecarName = `${pdfName}.json`;
+            try {
+                const fileHandle = await writingHandle.getFileHandle(sidecarName);
+                const file = await fileHandle.getFile();
+                const text = await file.text();
+                currentSidecarData = JSON.parse(text);
+
+                // Populate UI
+                document.getElementById('roughWorkArea').value = currentSidecarData.roughWork || '';
+
+                // Redraw annotations for currently rendered pages
+                renderedPages.forEach(pageNum => drawAnnotations(pageNum));
+
+            } catch (err) {
+                // No sidecar file exists yet, which is fine
+                console.log('No sidecar data found for this PDF');
+            }
+        }
+
+        async function saveSidecarData() {
+            if (!currentPDF || !writingHandle) return;
+
+            // Update data from UI
+            currentSidecarData.roughWork = document.getElementById('roughWorkArea').value;
+
+            const pdfName = pdfFiles.find(f => f.name.endsWith('.pdf') && currentPDF).name; // This is tricky, we need to store the current file name properly
+            // Better approach: store currentFileName when opening
+            if (!currentFileName) return;
+
+            const sidecarName = `${currentFileName}.json`;
+
+            try {
+                const fileHandle = await writingHandle.getFileHandle(sidecarName, { create: true });
+                const writable = await fileHandle.createWritable();
+                await writable.write(JSON.stringify(currentSidecarData, null, 2));
+                await writable.close();
+                console.log('Sidecar data saved');
+            } catch (err) {
+                console.error('Error saving sidecar data:', err);
+            }
+        }
+
+        let currentFileName = null;
+        // Update openPDFBook to set currentFileName
+
+        // Rough Work Sidebar
+        function toggleRoughWork() {
+            const sidebar = document.getElementById('roughWorkSidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        document.getElementById('roughWorkArea').addEventListener('input', () => {
+            // Auto-save rough work with debounce
+            if (saveTimeout) clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveSidecarData();
+            }, 1000);
+        });
+
+        let saveTimeout = null;
+
+        // Annotation Tools
+        let currentTool = null;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        function activateTool(tool) {
+            currentTool = currentTool === tool ? null : tool;
+
+            // Update UI
+            document.querySelectorAll('.tool-btn-icon').forEach(btn => btn.classList.remove('active'));
+            if (currentTool) {
+                const btnId = tool === 'pen' ? 'toolPen' : tool === 'highlight' ? 'toolHighlight' : 'toolEraser';
+                document.getElementById(btnId).classList.add('active');
+                document.getElementById('book3DContainer').style.cursor = 'crosshair';
+                showNotification(`🖊️ ${tool.charAt(0).toUpperCase() + tool.slice(1)} tool active`);
+            } else {
+                document.getElementById('book3DContainer').style.cursor = 'default';
+            }
+        }
+
+        function drawAnnotations(pageNum) {
+            const canvas = document.getElementById(`page-canvas-${pageNum}`);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            const pageData = currentSidecarData.annotations[`page_${pageNum}`];
+
+            if (pageData && pageData.length > 0) {
+                pageData.forEach(item => {
+                    if (item.type === 'path') {
+                        ctx.beginPath();
+                        ctx.moveTo(item.points[0].x, item.points[0].y);
+                        for (let i = 1; i < item.points.length; i++) {
+                            ctx.lineTo(item.points[i].x, item.points[i].y);
+                        }
+                        ctx.strokeStyle = item.color;
+                        ctx.lineWidth = item.width;
+                        ctx.lineCap = 'round';
+                        ctx.lineJoin = 'round';
+                        if (item.tool === 'highlight') {
+                            ctx.globalAlpha = 0.4;
+                            ctx.globalCompositeOperation = 'multiply';
+                        } else {
+                            ctx.globalAlpha = 1.0;
+                            ctx.globalCompositeOperation = 'source-over';
+                        }
+                        ctx.stroke();
+                        ctx.globalAlpha = 1.0;
+                        ctx.globalCompositeOperation = 'source-over';
+                    }
+                });
+            }
+        }
+
+        // We need to attach event listeners to the flipbook container to handle drawing
+        // Since the pages are inside the flipbook, we need to map mouse coordinates to the active page canvas
+
+        // This is complex because of 3D transforms. 
+        // For a simple implementation, we might only allow drawing when the page is flat or using a 2D overlay.
+        // However, st-page-flip doesn't easily expose the 2D transformed coordinates.
+        // A workaround is to assume drawing only works well on the "current" page when it's settled.
+
+        // Let's implement a simple drawing handler that works on the visible canvases.
+        // We will attach listeners to the container and find the target canvas.
+
+        document.getElementById('book3DContainer').addEventListener('mousedown', startDrawing);
+        document.getElementById('book3DContainer').addEventListener('mousemove', draw);
+        document.getElementById('book3DContainer').addEventListener('mouseup', stopDrawing);
+        document.getElementById('book3DContainer').addEventListener('mouseleave', stopDrawing);
+
+        // Keyboard Navigation for PDF
+        document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('pdfViewerModal').classList.contains('active')) return;
+
+            // Ignore if typing in rough work area
+            if (document.activeElement === document.getElementById('roughWorkArea')) return;
+
+            if (e.key === 'ArrowLeft') {
+                previousPage();
+            } else if (e.key === 'ArrowRight') {
+                nextPage();
+            }
+        });
+
+        function getMousePos(evt, canvas) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (evt.clientX - rect.left) * (canvas.width / rect.width),
+                y: (evt.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        let currentPath = [];
+
+        function startDrawing(e) {
+            if (!currentTool) return;
+
+            // Find which canvas is under the mouse
+            // This is a bit hacky but works if pages are not mid-flip
+            const target = e.target;
+            if (target.tagName !== 'CANVAS') return;
+
+            isDrawing = true;
+            const pos = getMousePos(e, target);
+            lastX = pos.x;
+            lastY = pos.y;
+            currentPath = [{ x: lastX, y: lastY }];
+
+            // Disable flip while drawing
+            // pageFlip.updateSettings({ mobileScrollSupport: false }); // Already false
+        }
+
+        function draw(e) {
+            if (!isDrawing || !currentTool) return;
+
+            const target = e.target;
+            if (target.tagName !== 'CANVAS') return;
+
+            const ctx = target.getContext('2d');
+            const pos = getMousePos(e, target);
+
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(pos.x, pos.y);
+
+            if (currentTool === 'pen') {
+                ctx.strokeStyle = '#2c2825';
+                ctx.lineWidth = 2;
+                ctx.globalCompositeOperation = 'source-over';
+            } else if (currentTool === 'highlight') {
+                ctx.strokeStyle = '#f4e04d';
+                ctx.lineWidth = 15;
+                ctx.globalAlpha = 0.4;
+                ctx.globalCompositeOperation = 'multiply';
+            } else if (currentTool === 'eraser') {
+                ctx.strokeStyle = '#fdfaf7'; // Background color
+                ctx.lineWidth = 20;
+                ctx.globalCompositeOperation = 'destination-out'; // True eraser
+            }
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            // Reset context
+            ctx.globalAlpha = 1.0;
+            ctx.globalCompositeOperation = 'source-over';
+
+            lastX = pos.x;
+            lastY = pos.y;
+            currentPath.push({ x: lastX, y: lastY });
+        }
+
+        function stopDrawing(e) {
+            if (!isDrawing) return;
+            isDrawing = false;
+
+            if (currentPath.length > 0 && currentTool !== 'eraser') {
+                // Save the path
+                const target = e.target;
+                if (target && target.tagName === 'CANVAS') {
+                    // Find page number from canvas ID
+                    const pageId = target.id.replace('page-canvas-', '');
+                    const pageKey = `page_${pageId}`;
+
+                    if (!currentSidecarData.annotations[pageKey]) {
+                        currentSidecarData.annotations[pageKey] = [];
+                    }
+
+                    currentSidecarData.annotations[pageKey].push({
+                        type: 'path',
+                        tool: currentTool,
+                        color: currentTool === 'pen' ? '#2c2825' : '#f4e04d',
+                        width: currentTool === 'pen' ? 2 : 15,
+                        points: currentPath
+                    });
+
+                    saveSidecarData();
+                }
+            }
+        }
+
+    </script>
+</body>
+
+</html>
